@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[{*.c,*.h,Makefile,*.mk}]
+indent_style = tab
+indent_size = 8
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# License texts are kept byte for byte as published by SPDX.
+[LICENSES/**]
+trim_trailing_whitespace = unset
+insert_final_newline = unset
