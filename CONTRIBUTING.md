@@ -90,3 +90,11 @@ signatures. Changes therefore reach `main` by fast-forward:
 
 The commits on `main` are then the reviewed ones, with the same hashes
 and signatures, and GitHub marks the pull request as merged.
+
+## Dependency updates
+
+Dependabot proposes updates to the pinned GitHub Actions. Its commits
+carry no sign-off and do not follow the commit format, so the
+maintainer applies the change in a commit of their own, with a short
+message and the version in the subject, and closes Dependabot's pull
+request in favour of it.
