@@ -23,7 +23,13 @@ AllowShortCaseLabelsOnASingleLine: false
 
 IndentCaseLabels: false
 AlignTrailingComments: false
-AlignEscapedNewlines: Left
+
+# One space before a macro's line continuation. Aligned backslashes
+# would realign the whole macro whenever its longest line changes.
+AlignEscapedNewlines: DontAlign
+
+# Initialisers read "{ a, b }", as in the kernel.
+Cpp11BracedListStyle: false
 AllowAllParametersOfDeclarationOnNextLine: false
 
 # Keep log and error strings whole, so that they can be found with grep.
