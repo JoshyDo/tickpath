@@ -11,6 +11,14 @@ issue, and the decision is recorded in `docs/adr/`.
 One issue, one branch, one pull request. Branches are named
 `<area>/<topic>`, for example `ring/cached-indices`.
 
+## Building and testing
+
+    make check                    # build and run all tests
+    make check CC=clang WERROR=1  # as in CI: warnings are errors
+
+Tests report in TAP version 13. Passing tests print one line each; a
+failing test prints its full output. `make help` lists all options.
+
 ## Commits
 
 Each commit makes one logical change, builds, and passes the tests on
