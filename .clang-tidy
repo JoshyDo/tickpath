@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# A short list of checks that find bugs rather than enforce taste.
+# Formatting is left to clang-format, naming to review.
+---
+Checks: >
+  -*,
+  clang-analyzer-*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  concurrency-*,
+  performance-*,
+  portability-*
+
+# Two adjacent parameters of the same type are normal in C, e.g.
+# (const void *src, size_t len, size_t cap); the check cannot tell
+# which pairs are risky.
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*'

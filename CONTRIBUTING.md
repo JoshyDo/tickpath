@@ -17,6 +17,7 @@ One issue, one branch, one pull request. Branches are named
     make check CC=clang WERROR=1  # as in CI: warnings are errors
     make check SAN=address,undefined
     make check SAN=thread
+    make tidy                     # static analysis with clang-tidy
 
 Formatting is checked with exactly clang-format 23.1.8, because its
 output changes between releases:

@@ -18,6 +18,7 @@ ifeq ($(WERROR),1)
 WARNINGS += -Werror
 endif
 CPPFLAGS += -Itests
+CLANG_TIDY ?= clang-tidy
 
 TESTS := $(patsubst tests/unit/%.c,$(O)/tests/%,$(wildcard tests/unit/*.c))
 
@@ -36,7 +37,7 @@ MAKEFLAGS += --no-builtin-rules
 .SUFFIXES:
 .DELETE_ON_ERROR:
 
-.PHONY: all check clean help
+.PHONY: all check tidy clean help
 
 all: $(TESTS)
 
@@ -52,19 +53,25 @@ $(O)/tests/%: tests/unit/%.c $(O)/.cmd
 	$(Q)$(CC) $(WARNINGS) $(CPPFLAGS) $(CFLAGS) $(SANFLAGS) -MMD -MP \
 		$(LDFLAGS) -o $@ $<
 
+tidy:
+	$(CLANG_TIDY) --quiet $(wildcard tests/unit/*.c) -- \
+		-std=c11 $(CPPFLAGS)
+
 clean:
 	rm -rf build
 
 help:
 	@echo 'Targets:'
-	@echo '  all      build everything (default)'
-	@echo '  check    build and run all tests'
-	@echo '  clean    remove build/'
+	@echo '  all           build everything (default)'
+	@echo '  check         build and run all tests'
+	@echo '  tidy          run clang-tidy on all sources'
+	@echo '  clean         remove build/'
 	@echo
 	@echo 'Variables:'
-	@echo '  CC=      compiler, e.g. gcc or clang'
-	@echo '  WERROR=1 treat warnings as errors'
-	@echo '  V=1      print full commands'
-	@echo '  SAN=     sanitizers, e.g. address,undefined or thread'
+	@echo '  CC=           compiler, e.g. gcc or clang'
+	@echo '  WERROR=1      treat warnings as errors'
+	@echo '  SAN=          sanitizers, e.g. address,undefined or thread'
+	@echo '  CLANG_TIDY=   clang-tidy binary, e.g. clang-tidy-18'
+	@echo '  V=1           print full commands'
 
 -include $(TESTS:=.d)
