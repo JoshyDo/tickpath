@@ -18,6 +18,11 @@ One issue, one branch, one pull request. Branches are named
     make check SAN=address,undefined
     make check SAN=thread
 
+Formatting is checked with exactly clang-format 23.1.8, because its
+output changes between releases:
+
+    pipx run clang-format==23.1.8 -i <files>
+
 Tests report in TAP version 13. Passing tests print one line each; a
 failing test prints its full output. `make help` lists all options.
 

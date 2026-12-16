@@ -57,3 +57,56 @@ jobs:
       - if: matrix.san == 'thread'
         run: sudo sysctl vm.mmap_rnd_bits=28
       - run: make check CC=${{ matrix.cc }} SAN=${{ matrix.san }} WERROR=1
+
+  style:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+      LINUX: v7.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: clang-format
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --no-deps \
+            --require-hashes -r .github/requirements/clang-format.txt
+          PATH="$RUNNER_TEMP/venv/bin:$PATH"
+          clang-format --version
+          git ls-files '*.c' '*.h' |
+            xargs --no-run-if-empty clang-format --dry-run --Werror
+      - name: Fetch checkpatch.pl
+        working-directory: ${{ runner.temp }}
+        run: |
+          url=https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/scripts
+          for f in checkpatch.pl spelling.txt const_structs.checkpatch; do
+            curl -fsSL -o "$f" "$url/$f?h=$LINUX"
+          done
+          sha256sum -c - <<'SUMS'
+          3537574b3b5bc92b946547a0a6f1a2bfec92b63a3c9315d697761101987cf283  checkpatch.pl
+          3c1526d0cc6365d6b637b35e4705e24add3c4a1d4e73bc261cab7f6ee4079264  spelling.txt
+          ea064f6916a74763468037494aeb270aae34b7c97617e84d424ca5b8733539b2  const_structs.checkpatch
+          SUMS
+      - name: checkpatch
+        run: perl "$RUNNER_TEMP/checkpatch.pl" --git "$BASE..$HEAD"
+
+  signoff:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: tools/check-signoff.sh "$BASE..$HEAD"

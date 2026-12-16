@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Formatter output changes between clang-format releases, so CI uses
+# exactly this one. Locally: pipx run clang-format==23.1.8
+clang-format==23.1.8 \
+    --hash=sha256:c19d177badee30701cdfc7d943102a806bf8455bd5061efda2082f68752ef843
