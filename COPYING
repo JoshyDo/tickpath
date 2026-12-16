@@ -1,0 +1,13 @@
+tickpath is provided under the terms of the licenses below. Each source
+file states its license in an SPDX-License-Identifier line.
+
+  BSD-2-Clause                    all files, unless stated otherwise
+  GPL-2.0-only OR BSD-2-Clause    BPF programs in bpf/
+
+The BPF programs are dual-licensed because the kernel offers some BPF
+helpers only to programs with a GPL-compatible license.
+
+The full license texts are in LICENSES/, copied verbatim from the SPDX
+License List.
+
+Copyright (c) 2026 Joshua Dorst
