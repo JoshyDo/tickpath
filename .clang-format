@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Close to the Linux kernel coding style. Written for this project and
+# kept short: only options that differ from the LLVM base are listed.
+---
+BasedOnStyle: LLVM
+
+IndentWidth: 8
+TabWidth: 8
+UseTab: Always
+ContinuationIndentWidth: 8
+ColumnLimit: 80
+
+# Function bodies open on a new line, control blocks on the same line.
+BreakBeforeBraces: Linux
+
+# One statement per line keeps diffs and coverage reports precise.
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+
+IndentCaseLabels: false
+AlignTrailingComments: false
+AlignEscapedNewlines: Left
+AllowAllParametersOfDeclarationOnNextLine: false
+
+# Keep log and error strings whole, so that they can be found with grep.
+BreakStringLiterals: false
+
+# Comment layout is written by hand.
+ReflowComments: false
+
+# Include order is chosen by hand where it matters.
+SortIncludes: Never
+IncludeBlocks: Preserve
