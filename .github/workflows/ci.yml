@@ -37,3 +37,23 @@ jobs:
           persist-credentials: false
       - run: ${{ matrix.cc }} --version | head -n 1
       - run: make check CC=${{ matrix.cc }} WERROR=1
+
+  sanitize:
+    name: sanitize (${{ matrix.san }}, ${{ matrix.cc }})
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+        san: ['address,undefined', thread]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      # TSan's shadow memory layout predates the 32-bit mmap randomisation
+      # on current runner kernels and fails at start-up without this.
+      - if: matrix.san == 'thread'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: make check CC=${{ matrix.cc }} SAN=${{ matrix.san }} WERROR=1
