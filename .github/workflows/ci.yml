@@ -110,3 +110,28 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: tools/check-signoff.sh "$BASE..$HEAD"
+
+  per-commit:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build and test every commit
+        run: |
+          # A separate assignment, so that an invalid range fails the job.
+          commits=$(git rev-list --reverse "$BASE..$HEAD")
+          for commit in $commits; do
+            git checkout -q "$commit"
+            git clean -fdxq
+            git log -1 --format='::group::%h %s'
+            make check WERROR=1
+            echo '::endgroup::'
+          done
