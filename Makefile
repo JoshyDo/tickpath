@@ -1,6 +1,15 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
+comma := ,
 O := build
+
+# Sanitizer builds go to their own directory, e.g. build/address+undefined.
+# The first report stops the test, so that no failure goes unnoticed.
+ifneq ($(SAN),)
+O := build/$(subst $(comma),+,$(SAN))
+SANFLAGS := -fsanitize=$(SAN) -fno-sanitize-recover=all \
+	    -fno-omit-frame-pointer
+endif
 
 CFLAGS ?= -O2 -g
 WARNINGS := -std=c11 -Wall -Wextra -Wshadow -Wstrict-prototypes \
@@ -13,7 +22,7 @@ CPPFLAGS += -Itests
 TESTS := $(patsubst tests/unit/%.c,$(O)/tests/%,$(wildcard tests/unit/*.c))
 
 # Record the compiler and flags, so that changing them rebuilds everything.
-BUILD_CMD := $(CC) $(WARNINGS) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
+BUILD_CMD := $(CC) $(WARNINGS) $(CPPFLAGS) $(CFLAGS) $(SANFLAGS) $(LDFLAGS)
 $(shell mkdir -p $(O) && echo '$(BUILD_CMD)' | cmp -s - $(O)/.cmd || \
 	echo '$(BUILD_CMD)' > $(O)/.cmd)
 
@@ -40,8 +49,8 @@ check: $(TESTS)
 $(O)/tests/%: tests/unit/%.c $(O)/.cmd
 	@mkdir -p $(@D)
 	$(call msg,CC,$@)
-	$(Q)$(CC) $(WARNINGS) $(CPPFLAGS) $(CFLAGS) -MMD -MP $(LDFLAGS) \
-		-o $@ $<
+	$(Q)$(CC) $(WARNINGS) $(CPPFLAGS) $(CFLAGS) $(SANFLAGS) -MMD -MP \
+		$(LDFLAGS) -o $@ $<
 
 clean:
 	rm -rf build
@@ -56,5 +65,6 @@ help:
 	@echo '  CC=      compiler, e.g. gcc or clang'
 	@echo '  WERROR=1 treat warnings as errors'
 	@echo '  V=1      print full commands'
+	@echo '  SAN=     sanitizers, e.g. address,undefined or thread'
 
 -include $(TESTS:=.d)

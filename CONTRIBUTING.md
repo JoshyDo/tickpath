@@ -15,6 +15,8 @@ One issue, one branch, one pull request. Branches are named
 
     make check                    # build and run all tests
     make check CC=clang WERROR=1  # as in CI: warnings are errors
+    make check SAN=address,undefined
+    make check SAN=thread
 
 Tests report in TAP version 13. Passing tests print one line each; a
 failing test prints its full output. `make help` lists all options.
