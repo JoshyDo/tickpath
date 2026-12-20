@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+name: Bug
+description: Incorrect behaviour, a crash or a sanitizer report.
+labels: [kind/bug]
+body:
+  - type: input
+    id: commit
+    attributes:
+      label: Commit or version
+      description: Output of `git describe --always --dirty`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Kernel (`uname -r`), architecture and compiler version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands and input, ideally the smallest that still fails.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include full output, such as a sanitizer report.
+      render: text
+    validations:
+      required: true

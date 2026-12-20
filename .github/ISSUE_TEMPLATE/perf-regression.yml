@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: BSD-2-Clause
+
+name: Performance regression
+description: A benchmark got slower between two commits.
+labels: [kind/perf]
+body:
+  - type: input
+    id: benchmark
+    attributes:
+      label: Benchmark
+      description: Name and arguments, e.g. `bench/ring_bench --cpus 2,4`.
+    validations:
+      required: true
+  - type: input
+    id: commits
+    attributes:
+      label: Commits
+      description: Last good and first bad commit.
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: p50, p99 and p99.9 for both commits.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Host state
+      description: >-
+        Output of `tools/hostinfo.sh` (env.txt). Without it, results
+        cannot be compared.
+      render: text
+    validations:
+      required: true
